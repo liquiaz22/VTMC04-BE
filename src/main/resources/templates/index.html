@@ -6,6 +6,7 @@
     <title>ThermoSense – Quản lý nhiệt độ phòng</title>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
         :root{
             --bg:#f3faf9; --surface:#ffffff; --surface-2:#e8f5f3;
@@ -237,7 +238,8 @@
             <input id="txtName" type="text" placeholder="Họ và tên" required>
             <input id="txtEmail" type="email" placeholder="Email" required>
             <textarea id="txtRequest" rows="4" placeholder="Bạn cần giám sát bao nhiêu phòng?"></textarea>
-            <button type="button" onclick="sendRequest_Click()" class="btn">Gửi yêu cầu</button>
+            <button type="button" onclick="sendRequest_Click01()" class="btn">Gửi yêu cầu (localStorage)</button>
+            <button type="button" onclick="sendRequest_Click02()" class="btn">Gửi yêu cầu (methodPost-BackEnd)</button>
         </form>
     </div>
 </section>
@@ -358,9 +360,7 @@
         };
     });
 
-
-    function sendRequest_Click() {
-
+    function getDataForm () {
         if(!document.getElementById('txtName').value){
             Swal.fire({
                 icon: "error",
@@ -380,13 +380,25 @@
             document.getElementById('txtRequest').focus();
             return false;
         }
-        let objForm = {
+        return {
             username: document.getElementById('txtName').value,
             email: document.getElementById('txtEmail').value,
             question: document.getElementById('txtRequest').value
         }
+    }
+
+    function sendRequest_Click01() {
+        let objForm = getDataForm();
+        // Ghi vào local storage
         window.localStorage.setItem('userRequest', JSON.stringify(objForm));
         alert("Ghi nhận thành công.")
+    }
+
+    async function sendRequest_Click02() {
+        let objForm = getDataForm();
+        // Gọi method Post
+        const result = await axios.post("/api/hello/insert-request", objForm);
+        console.log(result);
     }
 
 </script>
