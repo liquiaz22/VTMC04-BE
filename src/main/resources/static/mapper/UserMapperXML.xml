@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.vitamincode04.mapper.UserMapper">
+
+    <resultMap id="userMapper" type="org.example.vitamincode04.entity.UserEntity">
+        <!-- Map thông tin của User -->
+        <!-- Sử dụng thẻ <id> thay vì <result> cho khóa chính để tối ưu hiệu suất -->
+        <id column="id" property="id"/>
+        <result column="username" property="userName"/>
+        <result column="email" property="email"/>
+
+        <!-- Map đối tượng Role lồng nhau bằng <association> -->
+        <association property="role" javaType="org.example.vitamincode04.entity.RoleEntity">
+            <!-- Chú ý: column phải khớp với alias đã đặt trong câu SELECT (ví dụ: role_id) -->
+            <id column="role_id" property="id"/>
+            <result column="role_name" property="roleName"/>
+            <result column="description" property="description"/>
+        </association>
+    </resultMap>
+
+    <select id="getAllUser" resultMap="userMapper" >
+        SELECT
+            up.id,
+            up.username,
+            up.email,
+            r.id as role_id,
+            r.role_name,
+            r.description
+        FROM user_profile up LEFT JOIN role r ON r.id = up.role_id
+        ORDER BY up.id;
+    </select>
+
+</mapper>

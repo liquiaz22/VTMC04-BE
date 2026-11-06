@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.vitamincode04.mapper.RoleMapper">
+
+    <resultMap id="roleMapper" type="org.example.vitamincode04.entity.RoleEntity">
+            <id column="id" property="id"/>
+            <result column="role_name" property="roleName"/>
+            <result column="description" property="description"/>
+    </resultMap>
+
+    <select id="getAllRole" resultMap="roleMapper" >
+        SELECT
+            r.id,
+            r.role_name,
+            r.description
+        FROM role r
+        ORDER BY r.id;
+    </select>
+
+    <!-- keyProperty="id" chỉ ra rằng cột sinh ra tự động sẽ được gán vào thuộc tính "id" của tham số đầu vào -->
+    <insert id="createRole" parameterType="org.example.vitamincode04.entity.RoleEntity"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO role (role_name, description)
+        VALUES (#{roleName}, #{description})
+
+    </insert>
+
+</mapper>
