@@ -19,4 +19,23 @@
         ORDER BY lr.id;
     </select>
 
+    <insert id="insertRequestOfUser" parameterType="org.example.vitamincode04.entity.RequestOfUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO list_request (username, email, question)
+        VALUES (#{username}, #{email}, #{question})
+    </insert>
+
+    <update id="updateRequestOfUser" parameterType="org.example.vitamincode04.entity.RequestOfUser">
+        UPDATE list_request
+        SET username = #{username},
+            email = #{email},
+            question = #{question}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteRequestOfUser">
+        DELETE FROM list_request
+        WHERE id = #{id}
+    </delete>
+
 </mapper>

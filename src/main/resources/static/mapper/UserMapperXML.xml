@@ -30,4 +30,23 @@
         ORDER BY up.id;
     </select>
 
+    <insert id="createUser" parameterType="org.example.vitamincode04.entity.UserEntity"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_profile (username, email, role_id)
+        VALUES (#{userName}, #{email}, #{role.id})
+    </insert>
+
+    <update id="updateUser" parameterType="org.example.vitamincode04.entity.UserEntity">
+        UPDATE user_profile
+        SET username = #{userName},
+            email = #{email},
+            role_id = #{role.id}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteUserById">
+        DELETE FROM user_profile
+        WHERE id = #{id}
+    </delete>
+
 </mapper>

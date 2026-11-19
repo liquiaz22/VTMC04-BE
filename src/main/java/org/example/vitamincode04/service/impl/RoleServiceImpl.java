@@ -24,7 +24,21 @@ public class RoleServiceImpl implements RoleService {
             // Bạn có thể return chính object này ra
             return roleEntity;
         }
-
         throw new RuntimeException("Tạo Role thất bại");
-    };
+    }
+
+    @Override
+    public RoleEntity updateRole(RoleEntity roleEntity) {
+        int result = roleMapper.updateRole(roleEntity);
+        if (result > 0) {
+            return roleEntity;
+        }
+        throw new RuntimeException("Cập nhật thất bại hoặc không tìm thấy ID = " + roleEntity.getId());
+    }
+
+    @Override
+    public boolean deleteRoleById(Long id) {
+        int result = roleMapper.deleteRoleById(id);
+        return result > 0;
+    }
 }

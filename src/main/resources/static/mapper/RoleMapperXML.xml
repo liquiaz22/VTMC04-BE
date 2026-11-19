@@ -25,4 +25,16 @@
 
     </insert>
 
+    <update id="updateRole" parameterType="org.example.vitamincode04.entity.RoleEntity">
+        UPDATE role
+        SET role_name = #{roleName},
+            description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteRoleById">
+        DELETE FROM role
+        WHERE id = #{id}
+    </delete>
+
 </mapper>

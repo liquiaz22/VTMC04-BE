@@ -10,7 +10,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RoleEntity {
-    private Integer id;
+    private Long id;
     private String roleName;
     private String description;
 }

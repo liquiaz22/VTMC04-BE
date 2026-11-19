@@ -16,4 +16,28 @@ public class UserServiceImpl implements UserService {
     public List<UserEntity> getAllUser(){
         return userMapper.getAllUser();
     }
+
+    @Override
+    public UserEntity createNewUser(UserEntity userEntity) {
+        int result = userMapper.createUser(userEntity);
+        if (result > 0) {
+            return userEntity;
+        }
+        throw new RuntimeException("Tạo User thất bại");
+    }
+
+    @Override
+    public UserEntity updateUser(UserEntity userEntity) {
+        int result = userMapper.updateUser(userEntity);
+        if (result > 0) {
+            return userEntity;
+        }
+        throw new RuntimeException("Cập nhật thất bại hoặc không tìm thấy ID = " + userEntity.getId());
+    }
+
+    @Override
+    public boolean deleteUserById(Long id) {
+        int result = userMapper.deleteUserById(id);
+        return result > 0;
+    }
 }
