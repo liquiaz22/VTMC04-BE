@@ -3,26 +3,39 @@
 <mapper namespace="org.example.vitamincode04.mapper.RoleMapper">
 
     <resultMap id="roleMapper" type="org.example.vitamincode04.entity.RoleEntity">
-            <id column="id" property="id"/>
-            <result column="role_name" property="roleName"/>
-            <result column="description" property="description"/>
+        <id column="id" property="id"/>
+        <result column="role_name" property="roleName"/>
+        <result column="description" property="description"/>
     </resultMap>
 
-    <select id="getAllRole" resultMap="roleMapper" >
+    <sql id="selectRole">
         SELECT
             r.id,
             r.role_name,
             r.description
         FROM role r
-        ORDER BY r.id;
+    </sql>
+
+    <select id="getAllRole" resultMap="roleMapper">
+        <include refid="selectRole"/>
+        ORDER BY r.id
     </select>
 
-    <!-- keyProperty="id" chỉ ra rằng cột sinh ra tự động sẽ được gán vào thuộc tính "id" của tham số đầu vào -->
+    <select id="getRoleById" resultMap="roleMapper">
+        <include refid="selectRole"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="searchRoleByName" resultMap="roleMapper">
+        <include refid="selectRole"/>
+        WHERE r.role_name LIKE CONCAT('%', #{name}, '%')
+        ORDER BY r.id
+    </select>
+
     <insert id="createRole" parameterType="org.example.vitamincode04.entity.RoleEntity"
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO role (role_name, description)
         VALUES (#{roleName}, #{description})
-
     </insert>
 
     <update id="updateRole" parameterType="org.example.vitamincode04.entity.RoleEntity">
@@ -32,7 +45,7 @@
         WHERE id = #{id}
     </update>
 
-    <delete id="deleteRoleById">
+    <delete id="deleteRole">
         DELETE FROM role
         WHERE id = #{id}
     </delete>

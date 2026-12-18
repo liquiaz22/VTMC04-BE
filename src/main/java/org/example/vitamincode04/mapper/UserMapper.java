@@ -9,7 +9,10 @@ import java.util.List;
 @Mapper
 public interface UserMapper {
     List<UserEntity> getAllUser();
+    UserEntity getUserById(@Param("id") Long userId);
+    List<UserEntity> getUsersByRoleId(@Param("roleId") Long roleId);
     int createUser(UserEntity userEntity);
     int updateUser(UserEntity userEntity);
-    int deleteUserById(@Param("id") Long id);
+    int deleteUser(@Param("id") Long userId);
+    List<UserEntity> searchUserByName(@Param("name") String name);
 }

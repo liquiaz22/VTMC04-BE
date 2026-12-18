@@ -2,34 +2,60 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.example.vitamincode04.mapper.RequestOfUserMapper">
 
-    <resultMap id="RequestOfUser" type="org.example.vitamincode04.entity.RequestOfUser">
+    <resultMap id="requestOfUserMapper" type="org.example.vitamincode04.entity.RequestOfUser">
+        <id column="id" property="id"/>
         <result column="username" property="username"/>
         <result column="email" property="email"/>
         <result column="question" property="question"/>
+        <result column="user_profile_id" property="userProfileId"/>
     </resultMap>
 
-    <select id="selectAllRequestOfUser" resultMap="RequestOfUser" resultType="org.example.vitamincode04.entity.RequestOfUser">
+    <sql id="selectRequestOfUser">
         SELECT
+            lr.id,
             lr.username,
             lr.email,
-            lr.question
+            lr.question,
+            lr.user_profile_id
         FROM list_request lr
-                 LEFT JOIN user_profile up ON up.id = lr.user_profile_id
-                 LEFT JOIN role r ON r.id = up.role_id
-        ORDER BY lr.id;
+    </sql>
+
+    <select id="selectAllRequestOfUser" resultMap="requestOfUserMapper">
+        <include refid="selectRequestOfUser"/>
+        ORDER BY lr.id
+    </select>
+
+    <select id="selectRequestOfUserById" resultMap="requestOfUserMapper">
+        <include refid="selectRequestOfUser"/>
+        WHERE lr.id = #{id}
+    </select>
+
+    <select id="selectRequestOfUserByUserId" resultMap="requestOfUserMapper">
+        <include refid="selectRequestOfUser"/>
+        WHERE lr.user_profile_id = #{userProfileId}
+        ORDER BY lr.id
+    </select>
+
+    <select id="searchRequestByKeyword" resultMap="requestOfUserMapper">
+        <include refid="selectRequestOfUser"/>
+        WHERE lr.username LIKE CONCAT('%', #{keyword}, '%')
+           OR lr.email LIKE CONCAT('%', #{keyword}, '%')
+           OR lr.question LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY lr.id
     </select>
 
     <insert id="insertRequestOfUser" parameterType="org.example.vitamincode04.entity.RequestOfUser"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO list_request (username, email, question)
-        VALUES (#{username}, #{email}, #{question})
+        INSERT INTO list_request (username, email, question, user_profile_id)
+        VALUES (#{username}, #{email}, #{question}, #{userProfileId})
     </insert>
 
     <update id="updateRequestOfUser" parameterType="org.example.vitamincode04.entity.RequestOfUser">
         UPDATE list_request
         SET username = #{username},
             email = #{email},
-            question = #{question}
+            question = #{question},
+            user_profile_id = #{userProfileId}
         WHERE id = #{id}
     </update>
 

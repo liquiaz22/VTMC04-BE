@@ -10,8 +10,15 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RequestOfUser {
-    private long id;
+    private Long id;
     private String username;
     private String email;
     private String question;
+    private Long userProfileId;
+
+    public RequestOfUser(String username, String email, String question) {
+        this.username = username;
+        this.email = email;
+        this.question = question;
+    }
 }

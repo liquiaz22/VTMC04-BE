@@ -6,9 +6,10 @@ import java.util.List;
 
 public interface UserService {
     List<UserEntity> getAllUser();
-
-    UserEntity createNewUser(UserEntity userEntity);
-
-    UserEntity updateUser(UserEntity userEntity);
-    boolean deleteUserById(Long id);
+    UserEntity getUserById(Long userId);
+    List<UserEntity> getUsersByRoleId(Long roleId);
+    UserEntity createUser(UserEntity userEntity);
+    UserEntity updateUser(Long userId, UserEntity userEntity);
+    UserEntity deleteUser(Long userId);
+    List<UserEntity> searchUserByName(String name);
 }

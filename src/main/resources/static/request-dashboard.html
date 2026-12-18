@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách người dùng</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --bg: #061a1a;
+            --bg-soft: #0e2f2f;
+            --panel: rgba(12, 26, 29, 0.9);
+            --panel-strong: #123b3d;
+            --card: rgba(15, 34, 37, 0.8);
+            --primary: #39d0c5;
+            --primary-strong: #10b8b2;
+            --accent: #8be9d8;
+            --text: #ebfffd;
+            --muted: #9ec0bf;
+            --border: rgba(155, 242, 230, 0.2);
+            --shadow: 0 22px 55px rgba(7, 18, 19, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(57, 208, 197, 0.18), transparent 25%),
+                linear-gradient(135deg, #041516 0%, #0a282a 35%, #071a1b 100%);
+            color: var(--text);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .page-shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 24px 48px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 22px 28px;
+            background: rgba(8, 23, 24, 0.68);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow);
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #062a2c;
+            font-weight: 800;
+            box-shadow: 0 10px 22px rgba(57, 208, 197, 0.45);
+        }
+
+        .brand-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .brand-subtitle {
+            color: var(--muted);
+            font-size: 0.72rem;
+        }
+
+        .topnav {
+            display: flex;
+            gap: 24px;
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+
+        .topnav a:hover {
+            color: var(--text);
+        }
+
+        .cta-btn,
+        .primary-btn,
+        .secondary-btn,
+        .outline-btn {
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cta-btn,
+        .primary-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+            color: #041c1d;
+            font-weight: 700;
+            box-shadow: 0 14px 28px rgba(16, 184, 178, 0.32);
+        }
+
+        .cta-btn {
+            padding: 12px 18px;
+        }
+
+        .primary-btn,
+        .secondary-btn,
+        .outline-btn {
+            padding: 12px 18px;
+        }
+
+        .secondary-btn,
+        .outline-btn {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .cta-btn:hover,
+        .primary-btn:hover,
+        .secondary-btn:hover,
+        .outline-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 28px;
+            align-items: center;
+            padding: 42px 0 28px;
+        }
+
+        .hero-copy {
+            padding: 12px 4px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid rgba(139, 233, 216, 0.3);
+            border-radius: 999px;
+            background: rgba(57, 208, 197, 0.08);
+            color: var(--accent);
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 5vw, 4.2rem);
+            line-height: 1.02;
+            letter-spacing: -0.06em;
+        }
+
+        .hero-copy p {
+            color: var(--muted);
+            max-width: 620px;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin: 18px 0 26px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .hero-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .hero-metrics div {
+            min-width: 128px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 18px;
+        }
+
+        .hero-metrics strong,
+        .panel-card strong {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+
+        .hero-metrics span,
+        .panel-card small,
+        .panel-card .label,
+        .feature-card p {
+            color: var(--muted);
+        }
+
+        .hero-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .panel-card {
+            background: linear-gradient(180deg, rgba(12, 31, 34, 0.96), rgba(11, 21, 22, 0.95));
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .main-card {
+            padding: 22px 20px 18px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .status-dot {
+            color: #69f8cb;
+            font-weight: 700;
+        }
+
+        .aqi-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .aqi-value {
+            font-size: clamp(3rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1;
+            color: var(--accent);
+        }
+
+        .aqi-meta {
+            text-align: right;
+            color: var(--muted);
+        }
+
+        .aqi-meta span {
+            display: block;
+            font-size: 1rem;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .mini-bars {
+            height: 120px;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .mini-bars span {
+            flex: 1;
+            display: block;
+            border-radius: 999px 999px 0 0;
+            background: linear-gradient(180deg, var(--accent), var(--primary));
+            opacity: 0.9;
+        }
+
+        .small-card {
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .feature-card {
+            padding: 24px 22px;
+            background: rgba(9, 24, 27, 0.82);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .feature-card h3 {
+            margin: 16px 0 10px;
+            font-size: 1.25rem;
+        }
+
+        .feature-card p {
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        .feature-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(57, 208, 197, 0.16), rgba(139, 233, 216, 0.3));
+            font-size: 1.5rem;
+        }
+
+        .requests-panel {
+            margin-top: 28px;
+            background: rgba(8, 23, 24, 0.82);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 24px 22px 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .section-head h2 {
+            margin: 8px 0 0;
+            font-size: clamp(1.6rem, 3vw, 2.3rem);
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(5, 18, 19, 0.7);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th,
+        td {
+            padding: 18px 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        th {
+            background: rgba(57, 208, 197, 0.08);
+            color: var(--accent);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            display: inline-grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #062a2c;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .status-badge.active {
+            background: rgba(105, 248, 203, 0.12);
+            color: #69f8cb;
+            border: 1px solid rgba(105, 248, 203, 0.25);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px 16px;
+        }
+
+        .request-form-card {
+            margin: 22px 0 14px;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(5, 18, 19, 0.7);
+        }
+
+        .request-form-card h3 {
+            margin: 0 0 6px;
+            font-size: 1.35rem;
+        }
+
+        .request-form-card > p {
+            margin: 0 0 20px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .request-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-field.full-width,
+        .form-actions,
+        .form-message {
+            grid-column: 1 / -1;
+        }
+
+        .form-field label {
+            color: var(--accent);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .form-field input,
+        .form-field textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 13px 14px;
+            background: rgba(255, 255, 255, 0.035);
+            color: var(--text);
+            font: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-field textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(57, 208, 197, 0.12);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .primary-btn:disabled {
+            cursor: wait;
+            opacity: 0.65;
+            transform: none;
+        }
+
+        .form-message {
+            display: none;
+            margin: 0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            line-height: 1.5;
+        }
+
+        .form-message.show {
+            display: block;
+        }
+
+        .form-message.success {
+            color: #69f8cb;
+            background: rgba(105, 248, 203, 0.1);
+            border: 1px solid rgba(105, 248, 203, 0.25);
+        }
+
+        .form-message.error {
+            color: #ffaaa5;
+            background: rgba(255, 96, 96, 0.1);
+            border: 1px solid rgba(255, 96, 96, 0.28);
+        }
+
+        @media (max-width: 900px) {
+            .topbar {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page-shell {
+                padding-inline: 14px;
+            }
+
+            .topbar {
+                padding: 16px 18px;
+            }
+
+            .topnav {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .section-head {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .request-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand-wrap">
+                <div class="brand-mark">A</div>
+                <div>
+                    <div class="brand-name">AirFlow Pro</div>
+                    <div class="brand-subtitle">Climate & Air Resource Systems</div>
+                </div>
+            </div>
+            <nav class="topnav">
+                <a href="#overview">Tổng quan</a>
+                <a href="#solutions">Giải pháp</a>
+                <a href="#requests">Yêu cầu hệ thống</a>
+            </nav>
+            <button class="cta-btn">Liên hệ tư vấn</button>
+        </header>
+
+        <main>
+            <section class="hero" id="overview">
+                <div class="hero-copy">
+                    <span class="eyebrow">Smart HVAC Infrastructure</span>
+                    <h1>Giải pháp quản lý khí hậu & tài nguyên không khí cho doanh nghiệp hiện đại</h1>
+                    <p>
+                        Tối ưu hiệu suất vận hành, giảm tiêu hao năng lượng và nâng cao chất lượng
+                        không khí với hệ thống HVAC thông minh, kiểm soát tự động và báo cáo theo thời gian thực.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="primary-btn">Dự án của bạn</button>
+                        <button class="secondary-btn">Xem giải pháp</button>
+                    </div>
+                    <div class="hero-metrics">
+                        <div>
+                            <strong>98.7%</strong>
+                            <span>Hiệu suất vận hành</span>
+                        </div>
+                        <div>
+                            <strong>-32%</strong>
+                            <span>Tiết kiệm năng lượng</span>
+                        </div>
+                        <div>
+                            <strong>24/7</strong>
+                            <span>Giám sát liên tục</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-panel">
+                    <div class="panel-card main-card">
+                        <div class="panel-header">
+                            <span>Air Quality Index</span>
+                            <span class="status-dot">● Live</span>
+                        </div>
+                        <div class="aqi-wrap">
+                            <div class="aqi-value">87</div>
+                            <div class="aqi-meta">
+                                <span>Good</span>
+                                <small>PM2.5 18 μg/m³</small>
+                            </div>
+                        </div>
+                        <div class="mini-bars">
+                            <span style="height: 35%"></span>
+                            <span style="height: 55%"></span>
+                            <span style="height: 72%"></span>
+                            <span style="height: 48%"></span>
+                            <span style="height: 86%"></span>
+                            <span style="height: 68%"></span>
+                        </div>
+                    </div>
+                    <div class="panel-card small-card">
+                        <span class="label">Điều hòa trung tâm</span>
+                        <strong>14.8°C</strong>
+                        <small>Độ ẩm 62%</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="features" id="solutions">
+                <div class="feature-card">
+                    <span class="feature-icon">❄</span>
+                    <h3>HVAC thông minh</h3>
+                    <p>Hệ thống kiểm soát nhiệt độ, lưu lượng khí và hiệu suất máy lạnh theo thời gian thực.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">💨</span>
+                    <h3>Quản lý không khí</h3>
+                    <p>Giám sát chất lượng không khí, lọc, tuần hoàn và tối ưu nhịp thở của không gian.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <h3>Dashboard vận hành</h3>
+                    <p>Hiển thị dữ liệu, cảnh báo, xu hướng và báo cáo cho đội ngũ kỹ thuật & quản lý.</p>
+                </div>
+            </section>
+
+            <section class="requests-panel" id="requests">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">User request list</span>
+                        <h2>Danh sách người dùng</h2>
+                    </div>
+                    <button class="outline-btn">Export báo cáo</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Khách hàng</th>
+                                <th>Email</th>
+                                <th>Nhu cầu</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="response-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="request-form-card">
+                    <h3>Thêm người dùng mới</h3>
+                    <p>Nhập thông tin bên dưới. Dữ liệu hợp lệ sẽ được lưu và cập nhật ngay lên bảng.</p>
+
+                    <form id="request-form" class="request-form">
+                        <div class="form-field">
+                            <label for="username">Họ và tên</label>
+                            <input id="username" name="username" type="text"
+                                minlength="2" maxlength="100" autocomplete="name" required
+                                placeholder="Ví dụ: Nguyễn Văn An">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="email">Email</label>
+                            <input id="email" name="email" type="email"
+                                maxlength="150" autocomplete="email" required
+                                placeholder="vidu@email.com">
+                        </div>
+
+                        <div class="form-field full-width">
+                            <label for="question">Nhu cầu</label>
+                            <textarea id="question" name="question"
+                                minlength="5" maxlength="1000" required
+                                placeholder="Nhập nhu cầu của người dùng..."></textarea>
+                        </div>
+
+                        <p id="form-message" class="form-message" role="alert" aria-live="polite"></p>
+
+                        <div class="form-actions">
+                            <button id="submit-button" class="primary-btn" type="submit">Lưu người dùng</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const tbody = document.getElementById("response-table-body");
+        const form = document.getElementById("request-form");
+
+        // Lấy danh sách và hiển thị lên bảng
+        async function getUsers() {
+            try {
+                const result = await axios.get("http://localhost:9090/api/hello/listrequest");
+                const users = result.data.data || [];
+
+                tbody.innerHTML = "";
+
+                for (const user of users) {
+                    const row = tbody.insertRow();
+                    row.insertCell().textContent = user.username;
+                    row.insertCell().textContent = user.email;
+                    row.insertCell().textContent = user.question;
+                    row.insertCell().textContent = "Đã nhận";
+                }
+            } catch (error) {
+                alert("Không tải được danh sách người dùng");
+            }
+        }
+
+        // Thêm người dùng mới
+        form.onsubmit = async function (event) {
+            event.preventDefault();
+
+            const newUser = {
+                username: form.username.value.trim(),
+                email: form.email.value.trim(),
+                question: form.question.value.trim()
+            };
+
+            try {
+                await axios.post("http://localhost:9090/api/hello/insert-request", newUser);
+                alert("Thêm người dùng thành công");
+                form.reset();
+                getUsers();
+            } catch (error) {
+                alert(error.response?.data?.message || "Thêm người dùng thất bại");
+            }
+        };
+
+        getUsers();
+    </script>
+</body>
+
+</html>

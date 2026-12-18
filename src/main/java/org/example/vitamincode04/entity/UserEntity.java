@@ -6,8 +6,8 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserEntity {
-    private Integer id;
+public class UserEntity extends CommonEntity {
+    private Long id;
     private String userName;
     private String email;
     private RoleEntity role;
